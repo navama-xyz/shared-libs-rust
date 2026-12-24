@@ -7,6 +7,7 @@ Cargo workspace, with its own version.
 |---|---|---|
 | [`md2docx`](md2docx/) | 0.1.0 | Convert Markdown (GFM + footnotes) to a Word `.docx` document |
 | [`egui-plugin`](egui-plugin/) | 0.1.0 | A plugin interface for egui apps: plugins as shared libraries (`.so`) behind a versioned C interface that exchanges JSON |
+| [`egui-mcp`](egui-mcp/) | 0.1.0 | An MCP server for egui apps, run as an `egui-plugin` plugin: AI agents drive the app over stdin/stdout, and can record it to video |
 
 ## Using a crate from this repository
 
@@ -50,6 +51,31 @@ A plugin is legitimate only if its `.so` has:
 `egui_plugin::export_plugin!` writes both. The app loads a plugin with
 `egui_plugin::host::load` and answers its JSON requests through an
 `egui_plugin::host::Bridge`. See `egui-plugin/examples/hello_plugin.rs`.
+
+## egui-mcp
+
+The Model Context Protocol over stdio (JSON-RPC, one message per line),
+written without an async runtime. Its tools (`get_state`, `list_commands`,
+`run_command`, `get_layout`, `screenshot`, `move_pointer`, `click`,
+`click_part`, `drag`, `type_text`, `press_key`, `scroll`, `wait`,
+`start_recording`, `stop_recording`) become requests to the app's automation
+hooks, listed in `egui_mcp::HOST_METHODS`; the app answers them through
+`egui-plugin`'s bridge. `egui_mcp` re-exports `egui_plugin`, so a plugin crate
+needs only this one:
+
+```rust
+egui_mcp::egui_plugin::export_plugin! { id: "mcp", /* … */ feature: "mcp", start: start }
+
+fn start(host: egui_mcp::egui_plugin::plugin::Host) -> egui_mcp::egui_plugin::plugin::StartResult {
+    egui_mcp::start(host, egui_mcp::Server { name: "my-app", version: "0.1.0", instructions: "…" })
+}
+```
+
+Recording runs the system's `ffmpeg` (MP4, H.264, 30 fps): the plugin starts
+it and hands the app its input pipe, and the app writes the window's frames
+into it, with the agent's pointer drawn. When the agent closes standard
+input, the server stops any recording and asks the app to quit
+(`app.quit`).
 
 ## Development
 

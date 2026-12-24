@@ -51,6 +51,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "egui-mcp"
+version = "0.1.0"
+dependencies = [
+ "egui-plugin",
+ "serde_json",
+]
+
+[[package]]
 name = "egui-plugin"
 version = "0.1.0"
 dependencies = [
