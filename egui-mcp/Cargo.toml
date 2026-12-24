@@ -1,0 +1,10 @@
+[package]
+name = "egui-mcp"
+version = "0.1.0"
+edition = "2024"
+description = "An MCP server for egui apps, run as an egui-plugin plugin: AI agents drive the app over stdin/stdout through its automation hooks"
+
+[dependencies]
+# The plugin interface; re-exported, so a plugin crate needs only egui-mcp.
+egui-plugin = { path = "../egui-plugin", version = "=0.1.0" }
+serde_json = "1"
