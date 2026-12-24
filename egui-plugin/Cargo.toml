@@ -1,0 +1,15 @@
+[package]
+name = "egui-plugin"
+version = "0.1.0"
+edition = "2024"
+description = "A plugin interface for egui apps: plugins as shared libraries (.so) behind a versioned C interface that exchanges JSON"
+
+[dependencies]
+# Loads the plugin's shared library.
+libloading = "0.8"
+serde_json = "1"
+
+[[example]]
+# A minimal plugin, built by `cargo test` and loaded by tests/load.rs.
+name = "hello_plugin"
+crate-type = ["cdylib"]
