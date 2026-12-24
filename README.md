@@ -10,17 +10,31 @@ Cargo workspace, with its own version.
 
 ## Using a crate from this repository
 
-Name the crate with its exact version, and the commit to take it from:
+Every version of a crate has its own git tag, `<crate>-v<version>`, which
+doesn't follow any project's own tags. Name the crate by its tag and require
+that exact version:
 
 ```toml
 [dependencies]
-md2docx = { git = "https://github.com/navama-xyz/shared-libs-rust.git", rev = "<commit>", version = "=0.1.0" }
+md2docx = { git = "https://github.com/navama-xyz/shared-libs-rust.git", tag = "md2docx-v0.1.0", version = "=0.1.0" }
 ```
 
-Cargo finds the crate by name inside the workspace. The crates have no git
-tags: each project decides in its own `Cargo.toml` which version it uses, and
-changes it only on purpose. If the crate at that commit is not that version,
-the build stops instead of using another one.
+Cargo finds the crate by name inside the workspace. Each project decides in
+its own `Cargo.toml` which version it uses, and changes it only on purpose.
+If the tag doesn't hold that version, the build stops instead of using
+another one.
+
+### Releasing a new version of a crate
+
+1. Change the crate and raise its `version` in its `Cargo.toml`.
+2. Merge it into `main`.
+3. Tag that commit `<crate>-v<version>` and push the tag. A tag is never
+   moved: a further change is a new version with a new tag.
+
+| Tag | Commit |
+|---|---|
+| `md2docx-v0.1.0` | `535d951` |
+| `egui-plugin-v0.1.0` | `6b14aea` |
 
 ## egui-plugin
 
