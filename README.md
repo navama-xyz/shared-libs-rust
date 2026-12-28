@@ -37,6 +37,7 @@ another one.
 | `md2docx-v0.1.0` | `4a723bd` |
 | `egui-plugin-v0.1.0` | `6b14aea` |
 | `egui-mcp-v0.1.0` | `e29c83b` |
+| `egui-mcp-v0.1.1` | `548557d` |
 
 ## egui-plugin
 
