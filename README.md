@@ -7,7 +7,7 @@ Cargo workspace, with its own version.
 |---|---|---|
 | [`md2docx`](md2docx/) | 0.1.0 | Convert Markdown (GFM + footnotes) to a Word `.docx` document |
 | [`egui-plugin`](egui-plugin/) | 0.1.0 | A plugin interface for egui apps: plugins as shared libraries (`.so`) behind a versioned C interface that exchanges JSON |
-| [`egui-mcp`](egui-mcp/) | 0.1.0 | An MCP server for egui apps, run as an `egui-plugin` plugin: AI agents drive the app over stdin/stdout, and can record it to video |
+| [`egui-mcp`](egui-mcp/) | 0.1.1 | An MCP server for egui apps, run as an `egui-plugin` plugin: AI agents drive the app over stdin/stdout, and can record it to video |
 
 ## Using a crate from this repository
 
