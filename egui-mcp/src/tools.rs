@@ -136,6 +136,7 @@ impl Tools {
             }
             "press_key" => {
                 let key = args.get("key").and_then(Value::as_str).ok_or("press_key needs \"key\"")?;
+                let key = key_name(key);
                 self.input(json!([{ "type": "key", "key": key, "modifiers": modifiers }]))?
             }
             "scroll" => {
@@ -230,6 +231,15 @@ impl Tools {
     }
 }
 
+/// The name egui knows a key by. Version 0.1.0 told agents the digits are
+/// `Num0`-`Num9`, which egui doesn't accept: they become `0`-`9`.
+fn key_name(name: &str) -> &str {
+    match name.strip_prefix("Num") {
+        Some(digit) if digit.len() == 1 && digit.as_bytes()[0].is_ascii_digit() => digit,
+        _ => name,
+    }
+}
+
 enum Answer {
     Json(Value),
     Image { png: String, width: u64, height: u64 },
@@ -283,7 +293,7 @@ pub fn list() -> Value {
             schema(json!({ "from_x": point, "from_y": point, "to_x": point, "to_y": point, "steps": { "type": "integer", "description": "Moves in between (default: by distance)" }, "button": button }), &["from_x", "from_y", "to_x", "to_y"])),
         tool("type_text", "Type text where the keyboard focus is (e.g. the editor after run_command editor.select). A newline presses Enter. While recording it types like a person (45 ms a character) unless delay_ms says otherwise.",
             schema(json!({ "text": { "type": "string" }, "delay_ms": { "type": "integer" } }), &["text"])),
-        tool("press_key", "Press and release a key, e.g. S with {ctrl: true} to save. Names: A-Z, Num0-Num9, Enter, Escape, Tab, Backspace, Delete, ArrowUp/Down/Left/Right, Home, End, PageUp, PageDown, F1-F12, Backslash, Comma…",
+        tool("press_key", "Press and release a key, e.g. S with {ctrl: true} to save. Names: A-Z, 0-9, Enter, Escape, Tab, Backspace, Delete, ArrowUp/Down/Left/Right, Home, End, PageUp, PageDown, F1-F12, Backslash, Comma…",
             schema(json!({ "key": { "type": "string" }, "modifiers": modifiers }), &["key"])),
         tool("scroll", "Scroll at x, y by dx, dy points (positive dy shows content further up).",
             schema(json!({ "x": point, "y": point, "dx": point, "dy": point }), &["x", "y"])),
@@ -371,6 +381,20 @@ mod tests {
             { "type": "key", "key": "Enter" },
             { "type": "text", "text": "b" },
         ]));
+    }
+
+    #[test]
+    fn digit_keys_go_by_the_names_egui_knows() {
+        let (mut tools, log) = tools();
+        let modifiers = json!({ "ctrl": true, "alt": true });
+        for (asked, sent) in
+            [("Num0", "0"), ("Num9", "9"), ("1", "1"), ("Numpad1", "Numpad1"), ("NumLock", "NumLock"), ("S", "S")]
+        {
+            let answer = tools.call("press_key", &json!({ "key": asked, "modifiers": modifiers }));
+            assert_eq!(answer["isError"], false);
+            let log = log.lock().unwrap();
+            assert_eq!(log.last().unwrap().1["events"], json!([{ "type": "key", "key": sent, "modifiers": modifiers }]));
+        }
     }
 
     #[test]
